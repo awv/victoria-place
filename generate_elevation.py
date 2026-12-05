@@ -76,14 +76,6 @@ def svg_defs():
       <stop offset="0%" stop-color="#4A4643"/>
       <stop offset="100%" stop-color="#322F2D"/>
     </linearGradient>
-    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1E1B18" flood-opacity="0.18"/>
-    </filter>
-    <filter id="paperGrain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise"/>
-      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.035 0" in="noise" result="coloredNoise"/>
-      <feComposite operator="in" in2="SourceGraphic"/>
-    </filter>
   </defs>"""
 
 
@@ -120,8 +112,9 @@ def draw_sash_window_top(cx, y, w=56, h=76, open_sash=False, light_class="room-l
 def draw_first_floor_window(cx, y, w=62, h=116):
     x = cx - w / 2
     parts = [
-        # Molded pediment / entablature above window
-        f'<rect x="{x-10}" y="{y-16}" width="{w+20}" height="6" fill="#F2EFE8" stroke="{INK}" stroke-width="1.2" filter="url(#softShadow)"/>',
+        # Molded pediment / entablature above window (lightweight flat shadow for mobile 60fps)
+        f'<rect x="{x-10}" y="{y-12}" width="{w+20}" height="5" fill="#1E1B18" opacity="0.12"/>',
+        f'<rect x="{x-10}" y="{y-16}" width="{w+20}" height="6" fill="#F2EFE8" stroke="{INK}" stroke-width="1.2"/>',
         f'<rect x="{x-7}" y="{y-10}" width="{w+14}" height="8" fill="#EAE5DC" stroke="{INK}" stroke-width="1.1"/>',
         # Console brackets left & right
         f'<rect x="{x-8}" y="{y-2}" width="7" height="14" fill="#E3DDD3" stroke="{INK}" stroke-width="1"/>',
@@ -183,7 +176,8 @@ def draw_portico_and_door(cx, y_top=414, has_wreath=False):
     dy0 = y_top + 28
     parts = [
         # Portico entablature (top)
-        f'<rect x="{x0-4}" y="{y_top}" width="{pw+8}" height="18" fill="#F2EFE8" stroke="{INK}" stroke-width="1.3" filter="url(#softShadow)"/>',
+        f'<rect x="{x0-4}" y="{y_top+3}" width="{pw+8}" height="18" fill="#1E1B18" opacity="0.12"/>',
+        f'<rect x="{x0-4}" y="{y_top}" width="{pw+8}" height="18" fill="#F2EFE8" stroke="{INK}" stroke-width="1.3"/>',
         f'<line x1="{x0-2}" y1="{y_top+7}" x2="{x0+pw+2}" y2="{y_top+7}" stroke="{INK_SOFT}" stroke-width="0.9"/>',
         # Recessed doorway shadow
         f'<rect x="{dx0-6}" y="{y_top+18}" width="{door_w+12}" height="{door_h+10}" fill="#D6CFC8" stroke="{INK}" stroke-width="1.1"/>',
@@ -325,7 +319,8 @@ def build_terrace_svg(side_name, houses, extras):
         f'  <rect x="{x_start}" y="72" width="{terrace_w}" height="328" fill="url(#upperWallGrad)" stroke="{INK}" stroke-width="1.5"/>',
         f'  <rect x="{x_start}" y="400" width="{terrace_w}" height="222" fill="url(#groundWallGrad)" stroke="{INK}" stroke-width="1.5"/>',
         # Continuous cornice & parapet at top
-        f'  <rect x="{x_start-6}" y="54" width="{terrace_w+12}" height="10" fill="#E3DED4" stroke="{INK}" stroke-width="1.4" filter="url(#softShadow)"/>',
+        f'  <rect x="{x_start-6}" y="57" width="{terrace_w+12}" height="10" fill="#1E1B18" opacity="0.12"/>',
+        f'  <rect x="{x_start-6}" y="54" width="{terrace_w+12}" height="10" fill="#E3DED4" stroke="{INK}" stroke-width="1.4"/>',
         f'  <rect x="{x_start-3}" y="64" width="{terrace_w+6}" height="8" fill="#EFECE4" stroke="{INK}" stroke-width="1.2"/>',
         # Rusticated horizontal ashlar courses on ground floor
     ]
@@ -389,8 +384,6 @@ def build_terrace_svg(side_name, houses, extras):
 
     # Subtle dusk ambient shade over walls/road (windows & lamps sit above or glow through)
     lines.append(f'  <rect class="dusk-shade" x="0" y="0" width="{TOTAL_W}" height="{TOTAL_H}" fill="#141C2E" pointer-events="none"/>')
-    # Subtle paper texture overlay
-    lines.append(f'  <rect x="0" y="0" width="{TOTAL_W}" height="{TOTAL_H}" fill="#FFF" filter="url(#paperGrain)" pointer-events="none"/>')
     lines.append("</svg>")
     return "\n".join(lines)
 

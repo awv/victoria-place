@@ -30,7 +30,7 @@ def render_card(n, house_data, initial_visible=4):
                 adv_cap = html_lib.escape(occ["advert"]["caption"])
                 advert_html = f"""
                 <button class="advert-btn" type="button" data-advert-src="{adv_src}" data-advert-title="No. {n} Victoria Place — {adv_cap}">
-                  <img src="{adv_src}" alt="{adv_cap}" loading="lazy" />
+                  <img src="{adv_src}" alt="{adv_cap}" decoding="async" />
                   <span class="advert-caption"><span>{adv_cap}</span><span>Click to enlarge &nearr;</span></span>
                 </button>"""
             note_html = (
