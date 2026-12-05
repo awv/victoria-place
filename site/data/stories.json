@@ -1,0 +1,28 @@
+{
+  "6": {
+    "headline": "Grammar School & Tailoring House",
+    "stories": [
+      {
+        "era": "1876 – 1880s",
+        "title": "Alfred Wilkins, A.C.P. — Grammar School",
+        "body": "In the late 1870s, Alfred Wilkins (Associate of the College of Preceptors) ran a private Grammar School from No. 6 Victoria Place, welcoming day scholars and boarders from across Newport.",
+        "adverts": [
+          {
+            "src": "assets/sample_advert.svg",
+            "caption": "Sample Archive Advert Placeholder (replace with scan in site/assets/adverts/)"
+          }
+        ]
+      }
+    ]
+  },
+  "9": {
+    "headline": "Ladies' Boarding & Day School",
+    "stories": [
+      {
+        "era": "1848 – 1860s",
+        "title": "Mrs. & Miss Monkhouse's Academy",
+        "body": "One of several private schools along Victoria Place in the mid-nineteenth century, Mrs. and Miss Monkhouse operated a Ladies' Boarding and Day School from No. 9 from at least 1848."
+      }
+    ]
+  }
+}

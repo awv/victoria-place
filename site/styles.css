@@ -422,27 +422,72 @@ body.theme-dusk .chronicle-era {
   display: none;
 }
 
-.chronicle-toggle {
-  appearance: none;
-  margin-top: 0.75rem;
-  width: 100%;
-  padding: 0.4rem 0.65rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: rgba(30, 70, 122, 0.06);
+.card-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.65rem 0 0.85rem;
+  padding: 3px;
+  background: rgba(15, 20, 30, 0.45);
   border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.card-tab {
+  appearance: none;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.38rem 0.5rem;
   border-radius: 5px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.chronicle-toggle:hover {
-  background: rgba(30, 70, 122, 0.12);
+.card-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: #111622;
 }
 
-body.theme-dusk .chronicle-toggle {
-  background: rgba(122, 167, 224, 0.10);
+.tab-panel[hidden] {
+  display: none;
+}
+
+.chronicle-scroll {
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.story-block {
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.story-block:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.story-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0.15rem 0 0.4rem;
+}
+
+.story-body {
+  font-size: 0.87rem;
+  line-height: 1.52;
+  color: var(--ink);
+  margin: 0;
 }
 
 /* Native Lightbox Dialog */

@@ -7,6 +7,7 @@ WORK_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(WORK_DIR, "output")
 SITE_DIR = os.path.join(WORK_DIR, "site")
 DATA_JSON = os.path.join(SITE_DIR, "data", "houses.json")
+STORIES_JSON = os.path.join(SITE_DIR, "data", "stories.json")
 os.makedirs(SITE_DIR, exist_ok=True)
 
 with open(os.path.join(OUT_DIR, "victoria_place_north_elevation.svg"), encoding="utf-8") as f:
@@ -16,40 +17,43 @@ with open(os.path.join(OUT_DIR, "victoria_place_south_elevation.svg"), encoding=
     south_svg = f.read()
 
 
-def render_card(n, house_data, initial_visible=4):
-    data = house_data.get(str(n))
-    if data and data.get("occupants"):
-        subtitle = html_lib.escape(data.get("subtitle", "Occupant Chronicle"))
-        rows = []
-        occs = data["occupants"]
-        for idx, occ in enumerate(occs):
-            hidden_cls = " is-hidden" if idx >= initial_visible else ""
-            advert_html = ""
-            if "advert" in occ:
-                adv_src = html_lib.escape(occ["advert"]["src"])
-                adv_cap = html_lib.escape(occ["advert"]["caption"])
-                advert_html = f"""
+def render_advert_btn(n, adv):
+    adv_src = html_lib.escape(adv["src"])
+    adv_cap = html_lib.escape(adv["caption"])
+    return f"""
                 <button class="advert-btn" type="button" data-advert-src="{adv_src}" data-advert-title="No. {n} Victoria Place — {adv_cap}">
                   <img src="{adv_src}" alt="{adv_cap}" decoding="async" />
                   <span class="advert-caption"><span>{adv_cap}</span><span>Click to enlarge &nearr;</span></span>
                 </button>"""
+
+
+def render_card(n, house_data, stories_data):
+    data = house_data.get(str(n))
+    story_entry = stories_data.get(str(n))
+    has_stories = bool(story_entry and story_entry.get("stories"))
+
+    if data and data.get("occupants"):
+        subtitle = html_lib.escape(
+            story_entry["headline"]
+            if has_stories and story_entry.get("headline")
+            else data.get("subtitle", "Occupant Chronicle")
+        )
+        rows = []
+        occs = data["occupants"]
+        for occ in occs:
+            advert_html = render_advert_btn(n, occ["advert"]) if "advert" in occ else ""
             note_html = (
                 f'\n                <p class="chronicle-note">{html_lib.escape(occ["note"])}</p>'
                 if occ.get("note")
                 else ""
             )
-            rows.append(f"""              <li class="chronicle-item{hidden_cls}">
+            rows.append(f"""              <li class="chronicle-item">
                 <span class="chronicle-era">{html_lib.escape(occ["era"])}</span>
                 <span class="chronicle-name">{html_lib.escape(occ["name"])}</span>
                 <span class="chronicle-role">{html_lib.escape(occ["role"])}</span>{note_html}{advert_html}
               </li>""")
         chronicle_html = "\n".join(rows)
-        extra_count = len(occs) - initial_visible
-        toggle_html = (
-            f'\n            <button class="chronicle-toggle" type="button" data-card="card-house-{n}" data-extra="{extra_count}">Show all {len(occs)} entries (+{extra_count} more)</button>'
-            if extra_count > 0
-            else ""
-        )
+        dir_count = len(occs)
     else:
         subtitle = "Occupant Chronicle"
         chronicle_html = f"""              <li class="chronicle-item">
@@ -57,21 +61,44 @@ def render_card(n, house_data, initial_visible=4):
                 <span class="chronicle-name">[First Occupant Name]</span>
                 <span class="chronicle-role">[Trade or Profession]</span>
                 <p class="chronicle-note">Add census details, trade directory entries, or an advert clipping for No. {n}.</p>
-              </li>
-              <li class="chronicle-item">
-                <span class="chronicle-era">c. 1891</span>
-                <span class="chronicle-name">[Later Occupant Name]</span>
-                <span class="chronicle-role">[Trade or Profession]</span>
-                <p class="chronicle-note">Add subsequent residents and household notes here.</p>
               </li>"""
-        toggle_html = ""
+        dir_count = 1
+
+    if has_stories:
+        story_blocks = []
+        for st in story_entry["stories"]:
+            adverts_html = "".join(render_advert_btn(n, adv) for adv in st.get("adverts", []))
+            era_html = f'<span class="chronicle-era">{html_lib.escape(st["era"])}</span>' if st.get("era") else ""
+            story_blocks.append(f"""              <div class="story-block">
+                {era_html}
+                <h4 class="story-title">{html_lib.escape(st["title"])}</h4>
+                <p class="story-body">{html_lib.escape(st["body"])}</p>{adverts_html}
+              </div>""")
+        stories_panel = "\n".join(story_blocks)
+        tabs_html = f"""
+            <div class="card-tabs" role="tablist" aria-label="No. {n} sections">
+              <button class="card-tab" type="button" role="tab" aria-selected="true" data-tab-target="stories-{n}">Stories &amp; Adverts</button>
+              <button class="card-tab" type="button" role="tab" aria-selected="false" data-tab-target="dir-{n}">Directory ({dir_count})</button>
+            </div>
+            <div class="tab-panel chronicle-scroll" id="stories-{n}" role="tabpanel">
+{stories_panel}
+            </div>
+            <div class="tab-panel chronicle-scroll" id="dir-{n}" role="tabpanel" hidden>
+              <ol class="chronicle">
+{chronicle_html}
+              </ol>
+            </div>"""
+    else:
+        tabs_html = f"""
+            <div class="chronicle-scroll">
+              <ol class="chronicle">
+{chronicle_html}
+              </ol>
+            </div>"""
 
     return f"""          <article class="house-card" data-house="{n}" id="card-house-{n}">
             <span class="house-number">No. {n} Victoria Place</span>
-            <h3>{subtitle}</h3>
-            <ol class="chronicle">
-{chronicle_html}
-            </ol>{toggle_html}
+            <h3>{subtitle}</h3>{tabs_html}
           </article>"""
 
 
@@ -85,8 +112,13 @@ def main():
         with open(DATA_JSON, encoding="utf-8") as f:
             house_data = json.load(f)
 
+    stories_data = {}
+    if not args.placeholder and os.path.exists(STORIES_JSON):
+        with open(STORIES_JSON, encoding="utf-8") as f:
+            stories_data = json.load(f)
+
     def make_cards(house_nums):
-        return "\n".join(render_card(n, house_data) for n in house_nums)
+        return "\n".join(render_card(n, house_data, stories_data) for n in house_nums)
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -199,23 +231,19 @@ def main():
       el.addEventListener('mouseenter', () => setActiveHouse(num, true));
       el.addEventListener('mouseleave', () => setActiveHouse(num, false));
       el.addEventListener('click', (e) => {{
-        if (e.target.closest('.advert-btn, .chronicle-toggle')) return;
+        if (e.target.closest('.advert-btn, .card-tab')) return;
         const card = document.getElementById(`card-house-${{num}}`);
         if (card) card.scrollIntoView({{ behavior: 'smooth', inline: 'center', block: 'nearest' }});
       }});
     }});
 
-    document.querySelectorAll('.chronicle-toggle').forEach((btn) => {{
-      btn.addEventListener('click', () => {{
-        const card = document.getElementById(btn.dataset.card);
-        const expanded = btn.dataset.expanded === 'true';
-        card.querySelectorAll('.chronicle-item').forEach((item, idx) => {{
-          if (idx >= 4) item.classList.toggle('is-hidden', expanded);
+    document.querySelectorAll('.card-tab').forEach((tab) => {{
+      tab.addEventListener('click', () => {{
+        const card = tab.closest('.house-card');
+        card.querySelectorAll('.card-tab').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        card.querySelectorAll('.tab-panel').forEach((p) => {{
+          p.hidden = p.id !== tab.dataset.tabTarget;
         }});
-        btn.dataset.expanded = String(!expanded);
-        btn.textContent = expanded
-          ? `Show all ${{card.querySelectorAll('.chronicle-item').length}} entries (+${{btn.dataset.extra}} more)`
-          : 'Show fewer entries';
       }});
     }});
 
