@@ -4,7 +4,7 @@ import os
 import re
 
 SRC_CSV = "/Users/robgale/Documents/Newport Street Directory Project/data.csv"
-WORK_DIR = "/Users/robgale/.gemini/antigravity/scratch/victoria-place-stitch"
+WORK_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_JSON = os.path.join(WORK_DIR, "site", "data", "houses.json")
 
 FORENAME_MAP = {

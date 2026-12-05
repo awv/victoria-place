@@ -1,7 +1,7 @@
 import os
 import html
 
-WORK_DIR = "/Users/robgale/.gemini/antigravity/scratch/victoria-place-stitch"
+WORK_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(WORK_DIR, "output")
 os.makedirs(OUT_DIR, exist_ok=True)
 

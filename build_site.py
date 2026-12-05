@@ -3,7 +3,7 @@ import html as html_lib
 import json
 import os
 
-WORK_DIR = "/Users/robgale/.gemini/antigravity/scratch/victoria-place-stitch"
+WORK_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(WORK_DIR, "output")
 SITE_DIR = os.path.join(WORK_DIR, "site")
 DATA_JSON = os.path.join(SITE_DIR, "data", "houses.json")
