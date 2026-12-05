@@ -96,15 +96,9 @@ def main():
   <title>Victoria Place — Newport Cornucopia</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="theme-dusk">
   <header class="site-header">
-    <div class="header-top">
-      <p class="eyebrow">Newport Cornucopia</p>
-      <div class="theme-toggle" role="group" aria-label="Lighting mode">
-        <button class="theme-btn" type="button" data-theme="day" aria-pressed="true">Day</button>
-        <button class="theme-btn" type="button" data-theme="dusk" aria-pressed="false">Dusk</button>
-      </div>
-    </div>
+    <p class="eyebrow">Newport Cornucopia</p>
     <h1>Victoria Place</h1>
     <div class="street-history">
       <p>
@@ -186,19 +180,6 @@ def main():
   </footer>
 
   <script>
-    const themeBtns = document.querySelectorAll('.theme-btn');
-    function setTheme(mode) {{
-      const isDusk = mode === 'dusk';
-      document.body.classList.toggle('theme-dusk', isDusk);
-      themeBtns.forEach((b) => {{
-        b.setAttribute('aria-pressed', String(b.dataset.theme === mode));
-      }});
-    }}
-    themeBtns.forEach((btn) => {{
-      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
-    }});
-    if (new URLSearchParams(window.location.search).get('theme') === 'dusk') setTheme('dusk');
-
     document.querySelectorAll('.scroll-btn').forEach((btn) => {{
       btn.addEventListener('click', () => {{
         const target = document.getElementById(btn.dataset.scrollTarget);
