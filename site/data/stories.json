@@ -1,27 +1,17 @@
 {
-  "6": {
-    "headline": "Grammar School & Tailoring House",
+  "9": {
+    "headline": "Ladies' Seminary School",
     "stories": [
       {
-        "era": "1876 – 1880s",
-        "title": "Alfred Wilkins, A.C.P. — Grammar School",
-        "body": "In the late 1870s, Alfred Wilkins (Associate of the College of Preceptors) ran a private Grammar School from No. 6 Victoria Place, welcoming day scholars and boarders from across Newport.",
+        "era": "~1845 – ~1852",
+        "title": "Mrs. & Miss Monkhouse's Academy",
+        "body": "The school was run by Mrs. and Miss Monkhouse and the school was located at 9 Victoria Place, which is now a private residence. When it opened in 1845 it had vacancies for two 'Parlour Boarders'. A Parlour Boarder would have paid extra for access to better accommodation and meals and would have interacted with Mrs and Miss Monkhouse. By July 1852 the school had moved to the bottom of the adjoining Hill Street.",
         "adverts": [
           {
-            "src": "assets/sample_advert.svg",
-            "caption": "Sample Archive Advert Placeholder (replace with scan in site/assets/adverts/)"
+            "src": "assets/adverts/no9victoriaplace-1845.jpg",
+            "caption": "Monmouthshire Merlin, 1845"
           }
         ]
-      }
-    ]
-  },
-  "9": {
-    "headline": "Ladies' Boarding & Day School",
-    "stories": [
-      {
-        "era": "1848 – 1860s",
-        "title": "Mrs. & Miss Monkhouse's Academy",
-        "body": "One of several private schools along Victoria Place in the mid-nineteenth century, Mrs. and Miss Monkhouse operated a Ladies' Boarding and Day School from No. 9 from at least 1848."
       }
     ]
   }
