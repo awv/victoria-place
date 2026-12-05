@@ -1,9 +1,12 @@
+import argparse
 import html as html_lib
+import json
 import os
 
 WORK_DIR = "/Users/robgale/.gemini/antigravity/scratch/victoria-place-stitch"
 OUT_DIR = os.path.join(WORK_DIR, "output")
 SITE_DIR = os.path.join(WORK_DIR, "site")
+DATA_JSON = os.path.join(SITE_DIR, "data", "houses.json")
 os.makedirs(SITE_DIR, exist_ok=True)
 
 with open(os.path.join(OUT_DIR, "victoria_place_north_elevation.svg"), encoding="utf-8") as f:
@@ -12,61 +15,15 @@ with open(os.path.join(OUT_DIR, "victoria_place_north_elevation.svg"), encoding=
 with open(os.path.join(OUT_DIR, "victoria_place_south_elevation.svg"), encoding="utf-8") as f:
     south_svg = f.read()
 
-# Structured occupant & advert data for each house (edit here to populate real history)
-HOUSE_DATA = {
-    6: {
-        "subtitle": "Corner House (North-West)",
-        "occupants": [
-            {
-                "era": "1851 – 1864",
-                "name": "Thomas Evans & Sons",
-                "role": "Master Tailor & Woollen Draper",
-                "note": "Operated a tailoring and mourning-order business from the ground floor parlour before expanding.",
-                "advert": {
-                    "src": "assets/sample_advert.svg",
-                    "caption": "Monmouthshire Merlin, 1864",
-                },
-            },
-            {
-                "era": "1881 – 1901",
-                "name": "Dr. Arthur Rees",
-                "role": "Physician & Surgeon",
-                "note": "Maintained consulting rooms with a separate side-bell for evening calls.",
-            },
-            {
-                "era": "1920s",
-                "name": "Miss Clara Griffiths",
-                "role": "Music Teacher",
-                "note": "Gave pianoforte lessons in the first-floor drawing room overlooking the street.",
-            },
-        ],
-    },
-    5: {
-        "subtitle": "Louvered-Window Residence",
-        "occupants": [
-            {
-                "era": "1861 – 1878",
-                "name": "Capt. William Morgan",
-                "role": "Master Mariner",
-                "note": "Retired coastal trader connected with Newport Docks.",
-            },
-            {
-                "era": "1891",
-                "name": "Davies Sisters",
-                "role": "Milliners & Dressmakers",
-                "note": "Employed three apprentices on the upper floors.",
-            },
-        ],
-    },
-}
 
-
-def render_card(n):
-    data = HOUSE_DATA.get(n)
-    if data:
-        subtitle = html_lib.escape(data["subtitle"])
+def render_card(n, house_data, initial_visible=4):
+    data = house_data.get(str(n))
+    if data and data.get("occupants"):
+        subtitle = html_lib.escape(data.get("subtitle", "Occupant Chronicle"))
         rows = []
-        for occ in data["occupants"]:
+        occs = data["occupants"]
+        for idx, occ in enumerate(occs):
+            hidden_cls = " is-hidden" if idx >= initial_visible else ""
             advert_html = ""
             if "advert" in occ:
                 adv_src = html_lib.escape(occ["advert"]["src"])
@@ -76,13 +33,23 @@ def render_card(n):
                   <img src="{adv_src}" alt="{adv_cap}" loading="lazy" />
                   <span class="advert-caption"><span>{adv_cap}</span><span>Click to enlarge &nearr;</span></span>
                 </button>"""
-            rows.append(f"""              <li class="chronicle-item">
+            note_html = (
+                f'\n                <p class="chronicle-note">{html_lib.escape(occ["note"])}</p>'
+                if occ.get("note")
+                else ""
+            )
+            rows.append(f"""              <li class="chronicle-item{hidden_cls}">
                 <span class="chronicle-era">{html_lib.escape(occ["era"])}</span>
                 <span class="chronicle-name">{html_lib.escape(occ["name"])}</span>
-                <span class="chronicle-role">{html_lib.escape(occ["role"])}</span>
-                <p class="chronicle-note">{html_lib.escape(occ["note"])}</p>{advert_html}
+                <span class="chronicle-role">{html_lib.escape(occ["role"])}</span>{note_html}{advert_html}
               </li>""")
         chronicle_html = "\n".join(rows)
+        extra_count = len(occs) - initial_visible
+        toggle_html = (
+            f'\n            <button class="chronicle-toggle" type="button" data-card="card-house-{n}" data-extra="{extra_count}">Show all {len(occs)} entries (+{extra_count} more)</button>'
+            if extra_count > 0
+            else ""
+        )
     else:
         subtitle = "Occupant Chronicle"
         chronicle_html = f"""              <li class="chronicle-item">
@@ -97,21 +64,31 @@ def render_card(n):
                 <span class="chronicle-role">[Trade or Profession]</span>
                 <p class="chronicle-note">Add subsequent residents and household notes here.</p>
               </li>"""
+        toggle_html = ""
 
     return f"""          <article class="house-card" data-house="{n}" id="card-house-{n}">
             <span class="house-number">No. {n} Victoria Place</span>
             <h3>{subtitle}</h3>
             <ol class="chronicle">
 {chronicle_html}
-            </ol>
+            </ol>{toggle_html}
           </article>"""
 
 
-def make_cards(house_nums):
-    return "\n".join(render_card(n) for n in house_nums)
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--placeholder", action="store_true", help="Build with placeholder cards instead of houses.json")
+    args = parser.parse_args()
 
+    house_data = {}
+    if not args.placeholder and os.path.exists(DATA_JSON):
+        with open(DATA_JSON, encoding="utf-8") as f:
+            house_data = json.load(f)
 
-html = f"""<!DOCTYPE html>
+    def make_cards(house_nums):
+        return "\n".join(render_card(n, house_data) for n in house_nums)
+
+    html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -131,15 +108,23 @@ html = f"""<!DOCTYPE html>
     <h1>Victoria Place</h1>
     <div class="street-history">
       <p>
-        Victoria Place is a matched pair of Regency-era terraces in Newport, comprising twelve
-        three-storey townhouses arranged across a North Side (Nos. 1–6) and a South Side (Nos. 7–12).
-        Distinguished by their rusticated ground floors, Tuscan-columned porticos, and ornate
-        first-floor wrought-iron balconies, the street preserves a remarkably intact architectural
-        ensemble.
+        Built in 1844 by Rennie Logan&mdash;the engineering contractors behind Newport&rsquo;s Town
+        Dock&mdash;on land provided by William Townshend to form a new route off Stow Hill,
+        Victoria Place is one of the city&rsquo;s finest surviving early-Victorian urban ensembles.
+        Arranged as a matched pair of three-storey stuccoed terraces across a North Side (Nos. 1&ndash;6)
+        and South Side (Nos. 7&ndash;12), the houses are distinguished by their channelled ground
+        floors, Ionic-columned doorcases, bracketed first-floor window hoods, and ornate iron
+        balconies&mdash;features that earned the terraces Grade II listed protection from Cadw.
       </p>
       <p>
-        Scroll horizontally along each terrace below to inspect the elevations and read the history
-        of the households and occupants who lived behind each front door.
+        In its heyday, Victoria Place stood at the heart of Newport&rsquo;s commercial and
+        professional life, housing shipowners, corn and timber merchants, railway and customs
+        officials, physicians, and private schools&mdash;alongside basement kitchens and domestic
+        staff below stairs. Like many grand town terraces, the street experienced subdivision and
+        decline in the mid-twentieth century before thorough public and private restoration
+        returned the houses to their original character. Scroll horizontally along each terrace
+        below to explore the buildings and trace the generations of residents recorded in
+        Newport&rsquo;s street directories from 1848 onward.
       </p>
     </div>
   </header>
@@ -233,9 +218,23 @@ html = f"""<!DOCTYPE html>
       el.addEventListener('mouseenter', () => setActiveHouse(num, true));
       el.addEventListener('mouseleave', () => setActiveHouse(num, false));
       el.addEventListener('click', (e) => {{
-        if (e.target.closest('.advert-btn')) return;
+        if (e.target.closest('.advert-btn, .chronicle-toggle')) return;
         const card = document.getElementById(`card-house-${{num}}`);
         if (card) card.scrollIntoView({{ behavior: 'smooth', inline: 'center', block: 'nearest' }});
+      }});
+    }});
+
+    document.querySelectorAll('.chronicle-toggle').forEach((btn) => {{
+      btn.addEventListener('click', () => {{
+        const card = document.getElementById(btn.dataset.card);
+        const expanded = btn.dataset.expanded === 'true';
+        card.querySelectorAll('.chronicle-item').forEach((item, idx) => {{
+          if (idx >= 4) item.classList.toggle('is-hidden', expanded);
+        }});
+        btn.dataset.expanded = String(!expanded);
+        btn.textContent = expanded
+          ? `Show all ${{card.querySelectorAll('.chronicle-item').length}} entries (+${{btn.dataset.extra}} more)`
+          : 'Show fewer entries';
       }});
     }});
 
@@ -259,7 +258,11 @@ html = f"""<!DOCTYPE html>
 </html>
 """
 
-out_html = os.path.join(SITE_DIR, "index.html")
-with open(out_html, "w", encoding="utf-8") as f:
-    f.write(html)
-print(f"Wrote {out_html} ({os.path.getsize(out_html):,} bytes)")
+    out_html = os.path.join(SITE_DIR, "index.html")
+    with open(out_html, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"Wrote {out_html} ({os.path.getsize(out_html):,} bytes)")
+
+
+if __name__ == "__main__":
+    main()

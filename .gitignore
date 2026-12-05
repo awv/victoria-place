@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+debug/
+.DS_Store
+output/*.jpg

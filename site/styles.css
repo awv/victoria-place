@@ -414,6 +414,33 @@ body.theme-dusk .chronicle-era {
   font-weight: 600;
 }
 
+.chronicle-item.is-hidden {
+  display: none;
+}
+
+.chronicle-toggle {
+  appearance: none;
+  margin-top: 0.75rem;
+  width: 100%;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(30, 70, 122, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.chronicle-toggle:hover {
+  background: rgba(30, 70, 122, 0.12);
+}
+
+body.theme-dusk .chronicle-toggle {
+  background: rgba(122, 167, 224, 0.10);
+}
+
 /* Native Lightbox Dialog */
 dialog.advert-dialog {
   max-width: min(92vw, 680px);
