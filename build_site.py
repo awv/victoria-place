@@ -69,10 +69,12 @@ def render_card(n, house_data, stories_data):
         for st in story_entry["stories"]:
             adverts_html = "".join(render_advert_btn(n, adv) for adv in st.get("adverts", []))
             era_html = f'<span class="chronicle-era">{html_lib.escape(st["era"])}</span>' if st.get("era") else ""
+            raw_body = st.get("body", "")
+            paragraphs = raw_body if isinstance(raw_body, list) else [p for p in str(raw_body).split("\n\n") if p.strip()]
+            body_html = "".join(f'\n                <p class="story-body">{html_lib.escape(p)}</p>' for p in paragraphs)
             story_blocks.append(f"""              <div class="story-block">
                 {era_html}
-                <h4 class="story-title">{html_lib.escape(st["title"])}</h4>
-                <p class="story-body">{html_lib.escape(st["body"])}</p>{adverts_html}
+                <h4 class="story-title">{html_lib.escape(st["title"])}</h4>{body_html}{adverts_html}
               </div>""")
         stories_panel = "\n".join(story_blocks)
         tabs_html = f"""

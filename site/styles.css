@@ -487,7 +487,11 @@ body.theme-dusk .chronicle-era {
   font-size: 0.87rem;
   line-height: 1.52;
   color: var(--ink);
-  margin: 0;
+  margin: 0 0 0.55rem;
+}
+
+.story-body:last-of-type {
+  margin-bottom: 0;
 }
 
 /* Native Lightbox Dialog */
