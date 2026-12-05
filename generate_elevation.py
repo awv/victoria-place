@@ -385,7 +385,10 @@ def build_terrace_svg(side_name, houses, extras):
     # Subtle dusk ambient shade over walls/road (windows & lamps sit above or glow through)
     lines.append(f'  <rect class="dusk-shade" x="0" y="0" width="{TOTAL_W}" height="{TOTAL_H}" fill="#141C2E" pointer-events="none"/>')
     lines.append("</svg>")
-    return "\n".join(lines)
+    svg_str = "\n".join(lines)
+    for gid in ("skyGrad", "duskSkyGrad", "lampGlowGrad", "upperWallGrad", "groundWallGrad", "glassGrad", "warmLightGrad", "roadGrad"):
+        svg_str = svg_str.replace(f'id="{gid}"', f'id="{side_name}-{gid}"').replace(f'url(#{gid})', f'url(#{side_name}-{gid})')
+    return svg_str
 
 
 NORTH_HOUSES = [
